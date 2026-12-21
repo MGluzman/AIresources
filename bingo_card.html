@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Literacy Component Bingo</title>
+<style>
+:root{--maroon:#882346;--deep:#64172f;--gold:#F3BD48;--pale:#FAF3DC;--ink:#2b2226;--soft:#665a5f;--line:#d9cdd1;
+--sans:"ATF Franklin Gothic","Libre Franklin","Franklin Gothic Book","Segoe UI",Arial,sans-serif;--serif:"Noto Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+header{background:var(--maroon);color:#fff;border-bottom:6px solid var(--gold);padding:26px 0}
+header p{margin:4px 0 0}
+h1{font:700 34px/1.15 var(--serif);margin:0}
+h2{font:700 22px/1.25 var(--serif);color:var(--maroon);margin:0 0 10px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1d1d1d;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.setup{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px;padding:24px 0 8px}
+.setup label.f{font-weight:600}
+.setup input[type=text]{display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid #8a7a80;border-radius:4px;font-weight:400}
+.choose{padding:28px 0 40px}.choose p{margin:0 0 14px}
+.pick{display:flex;flex-wrap:wrap;gap:12px}
+.pick a{display:flex;align-items:center;min-height:56px;padding:10px 24px;border-radius:4px;background:var(--maroon);color:#fff;font-weight:600;text-decoration:none}
+.pick a:hover{background:var(--deep)}
+.need{grid-column:1/-1;margin:0;min-height:1.5em;font-weight:600;color:var(--maroon)}
+.setup input.miss{border:2px solid var(--maroon);background:var(--pale)}
+.locked .front svg.i{opacity:.4}.locked .front{cursor:not-allowed}.locked .ribbon svg.i{opacity:1}
+.how{margin:18px 0 16px;max-width:75ch}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;margin:0;padding:14px;background:var(--maroon);border-radius:8px}
+.tile{perspective:1200px;height:400px}
+.in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.flip .in{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;border-radius:5px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:visibility 0s .22s}
+.front{width:100%;border:0;background:#fff;color:var(--maroon);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:34px 18px;text-align:center}
+.front svg{width:76px;height:76px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.name{font:700 20px/1.25 var(--serif)}
+.state{position:absolute;bottom:12px;left:0;right:0;font-size:16px;color:var(--soft)}
+.back{background:#fff;transform:rotateY(180deg);padding:12px 14px;display:flex;flex-direction:column;gap:7px;visibility:hidden}
+.flip .back{visibility:visible}.flip .front{visibility:hidden}
+.back h3{font:700 17px/1.25 var(--serif);color:var(--maroon);margin:0}
+.back p{margin:0;font-size:16px;line-height:1.4}
+.back .ev{font-size:16px;font-weight:600;display:flex;flex-direction:column;flex:1;gap:3px}
+.back textarea{flex:1;width:100%;min-height:44px;resize:none;border:1px solid #8a7a80;border-radius:4px;padding:5px 8px;font-size:16px;font-weight:400;line-height:1.35}
+.row{display:flex;gap:8px}
+.row button{min-height:38px;border-radius:4px;border:1px solid var(--maroon);background:#fff;color:var(--maroon);font-weight:600;font-size:16px;padding:4px 12px}
+.row .mark{flex:1}
+.row .mark:disabled{border:1px dashed #8a7a80;color:var(--soft);cursor:not-allowed}
+.row .mark[aria-pressed=true]{background:var(--maroon);color:#fff}
+.on .front{background:var(--deep);color:#fff;box-shadow:inset 0 0 0 2px #fff6}
+.on .front svg{color:var(--gold)}
+.on .state{color:#fff;font-weight:600}
+.bonus .front{background:var(--pale);box-shadow:inset 0 0 0 5px var(--gold),inset 0 0 0 7px #fff,inset 0 0 0 8px var(--maroon)}
+.bonus .back{background:var(--pale);box-shadow:inset 0 0 0 4px var(--gold)}
+.bonus textarea{background:#fff}
+.ribbon{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:var(--ink);font-size:16px;font-weight:700;padding:3px 14px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.ribbon svg{width:16px!important;height:16px!important;color:var(--maroon)!important;fill:currentColor}
+.bonus .front{padding-top:56px}
+.bonus .state{bottom:18px}
+.bonus.on .front{background:var(--gold);color:var(--deep);box-shadow:inset 0 0 0 5px var(--maroon),inset 0 0 0 7px var(--pale)}
+.bonus.on .front svg{color:var(--deep)}.bonus.on .state{color:var(--deep)}
+.bonus.on .ribbon{background:var(--maroon);color:#fff}.bonus.on .ribbon svg{color:var(--gold)!important}
+.win .in{outline:4px solid var(--gold);outline-offset:2px;border-radius:6px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:18px 0 28px}
+.bar p{margin:0;flex:1 1 240px}
+.big{min-height:52px;padding:8px 26px;border-radius:4px;border:2px solid var(--maroon);background:#fff;color:var(--maroon);font:700 19px var(--serif)}
+.big.lit{background:var(--gold);color:var(--deep);animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.07)}}
+.plain{min-height:44px;background:none;border:1px solid #8a7a80;border-radius:4px;padding:6px 16px}
+.out{background:var(--pale);padding:26px 0 32px;border-top:4px solid var(--gold)}
+.out p{max-width:75ch;margin:0 0 12px}
+.out textarea{width:100%;height:300px;border:1px solid #8a7a80;border-radius:4px;padding:12px 14px;background:#fff;font-size:16px}
+.out .send{margin:12px 0 0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:12px}
+.acts .copy{min-height:44px;border:0;border-radius:4px;background:var(--maroon);color:#fff;font-weight:600;padding:8px 20px}
+.link{background:none;border:0;color:var(--maroon);text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
+footer{font-size:16px;color:var(--soft);padding:22px 0 34px;border-top:1px solid var(--line)}
+footer p{margin:0 0 8px;max-width:100ch}footer .lic{font-size:10pt}footer a{color:var(--maroon)}
+dialog{border:0;border-top:6px solid var(--gold);border-radius:6px;padding:24px;max-width:430px;color:var(--ink)}
+dialog::backdrop{background:#2b2226aa}
+dialog .acts{margin-top:18px}
+@media(max-width:820px){.board{grid-template-columns:1fr}.tile{height:390px}.setup{grid-template-columns:1fr}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="h1">AI Literacy Component Bingo</h1><p>AI Literacy Faculty Cohort, Brooklyn College Library &amp; Academic IT</p></div></header>
+<main class="wrap">
+  <section class="choose" id="choose" hidden><h2>Which card do you need?</h2><p>Choose what your partner is building.</p>
+    <div class="pick"><a href="#activity">Learning activity (formative)</a><a href="#assignment">Graded assignment (summative)</a></div></section>
+  <div class="setup" id="setup" hidden>
+    <label class="f">Your partner's name (the author), required<input type="text" id="author" required aria-describedby="need" autocomplete="off"></label>
+    <label class="f">Your name (the reviewer), required<input type="text" id="reviewer" required aria-describedby="need" autocomplete="off"></label>
+    <p class="need" id="need" role="status"></p>
+  </div>
+  <section id="play" hidden>
+    <p class="how">Flip a tile to see what it calls for. If you can point to it in your partner's draft, claim the tile for them and note where you see it. Three in a row is a bingo, but no draft needs every tile.</p>
+    <h2 class="sr">Bingo card</h2>
+    <ul class="board" id="board"></ul>
+    <div class="bar"><p id="status" role="status"></p><button class="big" id="finish" type="button">See results</button><button class="plain" id="reset" type="button">Start over</button></div>
+  </section>
+</main>
+<section class="out" id="out" hidden aria-labelledby="outh"><div class="wrap">
+  <h2 id="outh" tabindex="-1">Results</h2>
+  <p>The Word doc also includes a checklist your partner can use while building.</p>
+  <label class="sr" for="text">Results as text</label><textarea id="text" readonly></textarea>
+  <p class="send">Copy this text and paste it into an email to your partner, or download the Word doc and upload it to the Zoom chat or attach it to your email.</p>
+  <div class="acts"><button class="copy" id="copy" type="button">Copy text</button><button class="link" id="docx" type="button">Download Word doc</button><span id="said" role="status"></span></div>
+</div></section>
+<footer><div class="wrap">
+  <p>What you type stays in this browser on this computer. It isn't sent anywhere, so download or copy your results before you leave.</p>
+  <p class="lic">© 2026 Mariya Gluzman. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0 (opens in a new window)</a>. AI content disclosure: An artificial intelligence tool was used to assist with creating this page. The author reviewed and revised the content and remains responsible for it.</p>
+</div></footer>
+<dialog id="sure" aria-labelledby="sureh"><h2 id="sureh">Start over?</h2><p>This clears the names, claimed tiles, and notes on this card. You can't undo it.</p>
+<div class="acts"><button class="copy" id="yes" type="button">Clear the card</button><button class="plain" id="no" type="button">Keep my card</button></div></dialog>
+
+<script>
+{
+/* ---------- TILE WORDING: edit here ----------
+   act / asg   = what the bingo tile says (activity / assignment)
+   actC / asgC = the same item on the build checklist in the Word doc */
+const AREA="(about AI, with AI, or without AI)";
+const TILES=[
+{t:"Meaningful engagement with AI literacy",i:'<path d="M22 44c0-6-8-9-8-20a18 18 0 0 1 36 0c0 11-8 14-8 20zM24 51h16M27 58h10M32 44V30M26 25l6 5 6-5"/>',
+ act:"The activity plans to let students go beyond simply identifying or explaining AI literacy competencies and engage with them more meaningfully.",
+ asg:"The assignment plans to require students to apply AI literacy competencies to their own process, not just explain them.",
+ actC:"The activity lets students go beyond simply identifying or explaining AI literacy competencies and engage with them more meaningfully.",
+ asgC:"The assignment requires students to apply AI literacy competencies to their own process, not just explain them."},
+{t:"AI literacy skills transparency",i:'<path d="M6 56h52V14H45v14H32v14H19v14M6 56h13"/>',
+ act:"The activity plans to embed and scaffold specific AI literacy skills.",
+ asg:"The assignment plans to embed and assess specific AI literacy skills.",
+ actC:"The activity embeds and scaffolds specific AI literacy skills.",
+ asgC:"The assignment embeds and assesses specific AI literacy skills."},
+{t:"Focused critical thinking",i:'<circle cx="27" cy="27" r="19"/><path d="M41 41l16 16M21 22a6 6 0 1 1 8 6c-2 1-2 2-2 4M27 38v.1"/>',
+ act:"The activity plans to focus specifically on developing at least one area of critical thinking "+AREA+".",
+ asg:"The assignment plans to focus specifically on assessing at least one area of critical thinking "+AREA+".",
+ actC:"The activity focuses specifically on developing at least one area of critical thinking "+AREA+".",
+ asgC:"The assignment focuses specifically on assessing at least one area of critical thinking "+AREA+"."},
+{t:"Student AI use",i:'<rect x="14" y="14" width="36" height="36" rx="4"/><path d="M23 14V6M32 14V6M41 14V6M23 58v-8M32 58v-8M41 58v-8M14 23H6M14 32H6M14 41H6M58 23h-8M58 32h-8M58 41h-8M22 40l6-16 6 16M24 35h8M41 24v16"/>',
+ act:"The activity plan states whether it will require AI use, allow limited AI use, or prohibit AI use.",
+ asg:"The assignment plan states whether it will require AI use, allow limited AI use, or prohibit AI use.",
+ actC:"The activity instructions state whether AI use is required, allowed in a limited way, or prohibited.",
+ asgC:"The assignment instructions state whether AI use is required, allowed in a limited way, or prohibited."},
+{t:"Career success",bonus:1,i:'<rect x="7" y="20" width="50" height="34" rx="4"/><path d="M23 20v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6M7 34h19M38 34h19M26 30h12v9H26z"/>',
+ act:"The activity plans to have students develop at least one transferable career skill.",
+ asg:"The assignment plans to assess students on at least one transferable career skill.",
+ actC:"The activity has students develop at least one transferable career skill.",
+ asgC:"The assignment assesses students on at least one transferable career skill."},
+{t:"Purposeful placement",i:'<path d="M32 50S15 34 15 22a17 17 0 0 1 34 0c0 12-17 28-17 28z"/><circle cx="32" cy="22" r="6"/><path d="M18 50c-6 1-10 3-10 5 0 3 11 5 24 5s24-2 24-5c0-2-4-4-10-5"/>',
+ act:"The activity plan builds on or extends what students are learning at that point in the course.",
+ asg:"The assignment plan builds on or extends what students are learning at that point in the course.",
+ actC:"The activity builds on or extends what students are learning at that point in the course.",
+ asgC:"The assignment builds on or extends what students are learning at that point in the course."},
+{t:"Learning goal alignment",i:'<path d="M45 17A23 23 0 1 0 50 26"/><path d="M36 26a12 12 0 1 0 5 7"/><path d="M28 37L50 15M50 15V6l8 0M50 15h9l0-9M50 15l9-9"/>',
+ act:"The activity plans to guide students as they develop the knowledge or skills required by at least one of the course's learning goals.",
+ asg:"The assignment plans to measure how well students have met at least one of the course's learning goals.",
+ actC:"The activity guides students as they develop the knowledge or skills required by at least one of the course's learning goals.",
+ asgC:"The assignment measures how well students have met at least one of the course's learning goals."},
+{t:"Visible learning",i:'<path d="M4 32s10-18 28-18 28 18 28 18-10 18-28 18S4 32 4 32z"/><circle cx="32" cy="32" r="9"/><path d="M32 28a4 4 0 0 1 4 4"/>',
+ act:"The activity plans to include a way to see what students are doing and how well they are doing it.",
+ asg:"The assignment plans to require students to demonstrate how they completed the work, in addition to the assignment product.",
+ actC:"The activity includes a way to see what students are doing and how well they are doing it.",
+ asgC:"The assignment requires students to demonstrate how they completed the work, in addition to the assignment product."},
+{t:"Level of thinking",i:'<path d="M32 7l27 49H5zM22.500 24.500h19M14 40h36"/>',
+ act:"The activity plans to target a specific level of thinking (such as a Bloom's level) that it helps students develop.",
+ asg:"The assignment plans to target a specific level of thinking (such as a Bloom's level) that it expects students to exhibit.",
+ actC:"The activity targets a specific level of thinking (such as a Bloom's level) that it helps students develop.",
+ asgC:"The assignment targets a specific level of thinking (such as a Bloom's level) that it expects students to exhibit."}
+];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const LINE_NAMES=["top row","middle row","bottom row","left column","middle column","right column","diagonal from top left","diagonal from top right"];
+const KEY=()=>"ai-literacy-component-bingo-v2-"+S.kind;
+const $=id=>document.getElementById(id);
+const blank=()=>({kind:"",author:"",reviewer:"",on:Array(9).fill(false),note:Array(9).fill("")});
+let S=blank();
+const missing=()=>["author","reviewer"].filter(k=>!S[k].trim());
+/* The link decides the card: index.html#activity or index.html#assignment */
+const load=()=>{S=blank();const k=location.hash.slice(1).toLowerCase();if(k!=="activity"&&k!=="assignment")return;S.kind=k;
+  try{const o=JSON.parse(localStorage.getItem(KEY()));if(o&&Array.isArray(o.on)&&Array.isArray(o.note)){S={...S,...o,kind:k};S.on=S.on.map((v,i)=>v&&!!String(S.note[i]||"").trim())}}catch(e){}};
+const cardName=()=>S.kind==="assignment"?"Graded Assignment Bingo":S.kind?"Learning Activity Bingo":"AI Literacy Component Bingo";
+const save=()=>{try{localStorage.setItem(KEY(),JSON.stringify(S))}catch(e){}};
+const wins=()=>LINES.map((l,n)=>l.every(i=>S.on[i])?n:-1).filter(n=>n>=0);
+const says=(i,c)=>TILES[i][(S.kind==="assignment"?"asg":"act")+(c?"C":"")];
+const star='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.400 4.700L18.300 22 12 17.800 5.700 22l1.700-7.700L2 9.600 9 9z"/></svg>';
+
+$("board").innerHTML=TILES.map((t,i)=>`<li class="tile${t.bonus?" bonus":""}" id="tile${i}"><div class="in">
+<button type="button" class="side front" id="f${i}">${t.bonus?`<span class="ribbon">${star}Above and beyond</span>`:""}<svg class="i" viewBox="0 0 64 64" aria-hidden="true">${t.i}</svg><span class="name">${t.t}</span><span class="state" id="s${i}"></span></button>
+<div class="side back"><h3>${t.t}</h3><p id="d${i}"></p><label class="ev">Where I see it in the draft<textarea id="n${i}"></textarea></label>
+<div class="row"><button type="button" class="mark" id="m${i}" aria-pressed="false"></button><button type="button" id="b${i}" aria-label="Flip ${t.t} back">Flip back</button></div></div></div></li>`).join("");
+
+
+const draw=()=>{
+  $("play").hidden=$("setup").hidden=!S.kind;$("choose").hidden=!!S.kind;$("h1").textContent=document.title=cardName();
+  const w=wins(),hot=new Set(w.flatMap(n=>LINES[n])),c=S.on.filter(Boolean).length;
+  const m=missing(),lock=m.length>0;
+  $("board").classList.toggle("locked",lock);
+  for(const k of ["author","reviewer"])if(!m.includes(k))$(k).classList.remove("miss");
+  const ask=lock?"Enter both names to open the tiles.":"";if($("need").textContent!==ask)$("need").textContent=ask;
+  TILES.forEach((t,i)=>{
+    const el=$("tile"+i);el.classList.toggle("on",S.on[i]);el.classList.toggle("win",hot.has(i));
+    $("d"+i).textContent=says(i);
+    const ev=!!S.note[i].trim(),label=S.on[i]?"✓ Claimed":ev?"Claim this tile":"Add evidence to claim";
+    $("m"+i).textContent=label;$("m"+i).setAttribute("aria-label",label+": "+t.t);$("m"+i).disabled=!ev;$("m"+i).setAttribute("aria-pressed",S.on[i]);
+    $("s"+i).textContent=S.on[i]?"✓ Claimed":lock?"Enter both names first":"Flip to read and provide evidence";
+  });
+  const msg=c===9?"Full card! You claimed 9 out of 9 tiles.":w.length?`BINGO! ${c} out of 9 tiles claimed, with ${w.length} ${w.length>1?"lines":"line"}: ${w.map(n=>LINE_NAMES[n]).join(", ")}.`:`${c} out of 9 tiles claimed.`;
+  if($("status").textContent!==msg)$("status").textContent=msg;
+  $("finish").textContent=w.length?"BINGO! See results":"See results";
+  $("finish").classList.toggle("lit",w.length>0);
+  if(!$("out").hidden)$("text").value=asText();
+};
+const when=()=>new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+const kindName=()=>S.kind==="assignment"?"Graded assignment (summative)":"Learning activity (formative)";
+const result=()=>{const w=wins(),c=S.on.filter(Boolean).length;return `${c} out of 9 tiles claimed`+(w.length?`. Bingo: ${w.map(n=>LINE_NAMES[n]).join(", ")}`:". No line yet")+"."};
+const asText=()=>{
+  const item=i=>`- ${TILES[i].t}${TILES[i].bonus&&S.on[i]?" (above and beyond)":""}\n  ${says(i)}\n  ${S.on[i]?"Where I see it: "+S.note[i].trim():S.note[i].trim()?"Note: "+S.note[i].trim():"Not seen in the draft yet"}`;
+  const idx=TILES.map((_,i)=>i),a=idx.filter(i=>S.on[i]),b=idx.filter(i=>!S.on[i]);
+  return `${cardName().toUpperCase()}\n\nAuthor: ${S.author||"(no name)"}\nReviewer: ${S.reviewer||"(no name)"}\nComponent: ${kindName()}\nDate: ${when()}\nResult: ${result()}\n\nCLAIMED TILES\n\n${a.map(item).join("\n\n")||"No tiles claimed yet."}\n\nOPEN TILES\n\n${b.map(item).join("\n\n")||"None. Full card!"}\n`;
+};
+
+/* ---------- Word document, built in the browser ---------- */
+const x=s=>String(s).replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const run=(s,b)=>`<w:r>${b?"<w:rPr><w:b/></w:rPr>":""}`+x(s).split(/\r?\n/).map(l=>`<w:t xml:space="preserve">${l}</w:t>`).join("<w:br/>")+"</w:r>";
+const para=(inner,style,extra="")=>`<w:p><w:pPr>${style?`<w:pStyle w:val="${style}"/>`:""}${extra}</w:pPr>${inner}</w:p>`;
+const table=(title,widths,head,rows)=>{
+  const cell=(c,w,h)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${h?'<w:shd w:val="clear" w:color="auto" w:fill="FAF3DC"/>':""}</w:tcPr>${c}</w:tc>`;
+  const edge=["top","left","bottom","right","insideH","insideV"].map(n=>`<w:${n} w:val="single" w:sz="4" w:space="0" w:color="A08A92"/>`).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblBorders>${edge}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0020" w:firstRow="1"/><w:tblCaption w:val="${x(title)}"/></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`+
+  `<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${head.map((h,i)=>cell(para(run(h,1),"Cell"),widths[i],1)).join("")}</w:tr>`+
+  rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,i)=>cell(c,widths[i])).join("")}</w:tr>`).join("")+"</w:tbl>";
+};
+const files=()=>{
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const c=(s,b)=>para(run(s,b),"Cell"),facts=[["Author",S.author||" "],["Reviewer",S.reviewer||" "],["Component",kindName()],["Date",when()],["Result",result()]];
+  const body=para(run(cardName()),"Title")+facts.map(f=>para(run(f[0]+": ",1)+run(f[1]),"Fact")).join("")+
+    para(run("Bingo Card Results"),"Heading1")+
+    table("Bingo card results",[2150,3950,1180,2800],["Tile","What it calls for","Claimed","Evidence"],
+      TILES.map((t,i)=>[c(t.t+(t.bonus?" ★ Above and beyond":""),1),c(says(i)),c(S.on[i]?"✓ Yes":"Not yet"),c(S.note[i].trim()||" ")]))+
+    para(run("Build Checklist"),"Heading1","<w:pageBreakBefore/>")+para(run(`Use this checklist as you build and finish your ${S.kind}. Check off each item when you can point to it in the finished version.`))+
+    table("Build checklist",[900,5400,3780],["Done","Checklist item","Where it appears"],
+      TILES.map((t,i)=>[para('<w:r><w:rPr><w:rFonts w:ascii="Segoe UI Symbol" w:hAnsi="Segoe UI Symbol" w:eastAsia="MS Gothic" w:cs="Segoe UI Symbol"/><w:sz w:val="28"/></w:rPr><w:t>☐</w:t></w:r>',"Cell"),c(t.t+(t.bonus?" ★ Above and beyond":""),1)+c(says(i,1)),c(" ")]))+para("","Cell")+
+    '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
+  const st=(id,name,p,r,q="")=>`<w:style w:type="paragraph" ${id==="Normal"?'w:default="1" ':""}w:styleId="${id}"><w:name w:val="${name}"/>${id==="Normal"?"":'<w:basedOn w:val="Normal"/>'}${q}<w:qFormat/><w:pPr>${p}</w:pPr><w:rPr>${r}</w:rPr></w:style>`;
+  const head='<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:b/><w:color w:val="882346"/>';
+  return {
+   "[Content_Types].xml":X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',
+   "_rels/.rels":X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
+   "word/_rels/document.xml.rels":X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+   "docProps/core.xml":X+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${cardName()}${S.author?": "+x(S.author):""}</dc:title><dc:language>en-US</dc:language></cp:coreProperties>`,
+   "word/styles.xml":X+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault></w:docDefaults>`+
+     st("Normal","Normal",'<w:spacing w:after="140" w:line="264" w:lineRule="auto"/>',"")+st("Title","Title",'<w:spacing w:after="160"/>',head+'<w:sz w:val="40"/>')+
+     st("Heading1","heading 1",'<w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/>',head+'<w:sz w:val="28"/>')+
+     st("Fact","Fact",'<w:spacing w:after="40"/>',"")+st("Cell","Cell",'<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>','<w:sz w:val="24"/>')+"</w:styles>",
+   "word/document.xml":X+`<w:document ${W}><w:body>${body}</w:body></w:document>`};
+};
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const v of b)c=CRC[(c^v)&255]^(c>>>8);return ~c>>>0};
+const zip=o=>{
+  const E=new TextEncoder(),parts=[],dir=[];let at=0,n=0,size=0;
+  for(const [name,s] of Object.entries(o)){
+    const N=E.encode(name),D=E.encode(s),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46)),c=crc(D);
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,D.length,true);h.setUint32(22,D.length,true);h.setUint16(26,N.length,true);
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);d.setUint32(16,c,true);d.setUint32(20,D.length,true);d.setUint32(24,D.length,true);d.setUint16(28,N.length,true);d.setUint32(42,at,true);
+    parts.push(h,N,D);dir.push(d,N);at+=30+N.length+D.length;size+=46+N.length;n++;
+  }
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,size,true);e.setUint32(16,at,true);
+  return new Blob([...parts,...dir,e],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+};
+
+/* ---------- events ---------- */
+const ready=()=>{const m=missing();if(!m.length)return true;for(const k of m)$(k).classList.add("miss");$(m[0]).focus();$(m[0]).scrollIntoView({block:"center"});return false};
+const flip=(i,open)=>{$("tile"+i).classList.toggle("flip",open);setTimeout(()=>$(open?"n"+i:"f"+i).focus({preventScroll:true}),260)};
+TILES.forEach((_,i)=>{
+  $("f"+i).onclick=()=>ready()&&flip(i,true);$("b"+i).onclick=()=>flip(i,false);
+  $("m"+i).onclick=()=>{if(!S.note[i].trim())return;S.on[i]=!S.on[i];save();draw()};
+  $("n"+i).oninput=e=>{S.note[i]=e.target.value;if(!S.note[i].trim())S.on[i]=false;save();draw()};
+  $("tile"+i).onkeydown=e=>{if(e.key==="Escape"&&$("tile"+i).classList.contains("flip"))flip(i,false)};
+});
+for(const k of ["author","reviewer"])$(k).oninput=e=>{S[k]=e.target.value;save();draw()};
+$("finish").onclick=()=>{if(!ready())return;$("out").hidden=false;$("said").textContent="";draw();$("outh").textContent=wins().length?"BINGO! Here are the results":"Results so far";$("outh").focus({preventScroll:true});$("out").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+$("copy").onclick=async()=>{if(!ready())return;try{await navigator.clipboard.writeText($("text").value)}catch(e){$("text").select();document.execCommand("copy")}$("said").textContent="Copied. Paste it anywhere."};
+$("docx").onclick=()=>{if(!ready())return;const a=document.createElement("a");a.href=URL.createObjectURL(zip(files()));a.download="Bingo_Card_"+((S.author.trim().replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_|_$/g,""))||"Partner")+".docx";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("said").textContent="Saved to your downloads as "+a.download};
+$("reset").onclick=()=>$("sure").showModal();$("no").onclick=()=>$("sure").close();
+const fill=()=>{for(const k of ["author","reviewer"])$(k).value=S[k];TILES.forEach((_,i)=>{$("n"+i).value=S.note[i]})};
+const show=()=>{load();for(const k of ["author","reviewer"])$(k).classList.remove("miss");document.querySelectorAll(".flip").forEach(e=>e.classList.remove("flip"));$("out").hidden=true;fill();draw();scrollTo(0,0)};
+$("yes").onclick=()=>{try{localStorage.removeItem(KEY())}catch(e){}$("sure").close();show();$("author").focus()};
+addEventListener("hashchange",show);show();
+}
+</script>
+</body>
+</html>
